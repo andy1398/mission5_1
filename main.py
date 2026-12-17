@@ -7,9 +7,13 @@ from mini_redis import MiniRedis
 def parse_command(line):
     """공백으로 나누되 따옴표 안의 공백은 유지한다."""
     parts = shlex.split(line)
-    if not parts:
+    if len(parts) == 0:
         return "", []
-    return parts[0].upper(), parts[1:]
+    command = parts[0].upper()
+    args = []
+    for index in range(1, len(parts)):
+        args.append(parts[index])
+    return command, args
 
 
 def main():
@@ -19,11 +23,12 @@ def main():
         try:
             line = input("mini-redis> ")
             command, args = parse_command(line)
-            if not command:
+            if command == "":
                 continue
             if command in ("EXIT", "QUIT"):
                 break
-            print(redis.execute(command, args))
+            result = redis.execute(command, args)
+            print(result)
         except (EOFError, KeyboardInterrupt):
             print()
             break
