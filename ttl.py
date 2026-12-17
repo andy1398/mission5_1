@@ -1,24 +1,36 @@
-"""TTL 명령어와 만료 처리를 담당한다.
+"""EXPIRE, TTL과 시간 만료 판정."""
 
-만료 시각은 최소 힙에 (expire_at, key, version) 형태로 추적할 수 있다.
-힙의 오래된 기록은 Entry.version 등을 통해 무효화할 수 있다.
-"""
+import time
 
 
 class TTLManager:
-    """EXPIRE와 TTL 명령어 및 키 만료 검사를 담당한다."""
-
     def __init__(self, redis):
         self.redis = redis
 
     def expire(self, key, seconds):
-        """키에 만료 시간을 설정하고 힙에 만료 정보를 추가한다."""
-        raise NotImplementedError
+        """키가 있으면 seconds초 뒤에 삭제되도록 예약한다."""
+        self.redis.purge_expired()
+        entry = self.redis.data.get(key)
+        if entry is None:
+            return 0
+        if seconds <= 0:
+            self.redis.remove_key(key)
+            return 1
+        entry.expire_at = time.time() + seconds
+        entry.version += 1
+        self.redis.expiration_heap.push((entry.expire_at, key, entry.version))
+        return 1
 
     def ttl(self, key):
-        """남은 만료 초를 반환한다. 키 없음은 -2, 만료 미설정은 -1."""
-        raise NotImplementedError
+        """키 없음 -2, 만료 설정 없음 -1, 그 외 남은 초."""
+        self.redis.purge_expired()
+        entry = self.redis.data.get(key)
+        if entry is None:
+            return -2
+        if entry.expire_at is None:
+            return -1
+        return max(0, int(entry.expire_at - time.time()))
 
     def is_expired(self, key):
-        """키의 만료 시각을 확인하여 만료 여부를 판단한다."""
-        raise NotImplementedError
+        entry = self.redis.data.get(key)
+        return entry is not None and entry.expire_at is not None and entry.expire_at <= time.time()
