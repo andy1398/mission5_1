@@ -1,36 +1,53 @@
-"""TTL 만료 예정 시각을 관리하는 최소 힙을 직접 구현한다.
-
-완전 이진 트리를 배열로 표현하고, 부모·자식 간 대소 관계를 유지한다.
-가장 빠른 만료 시각은 항상 루트에서 확인할 수 있어야 한다.
-"""
+"""리스트로 만든 최소 힙. 가장 작은 만료 시각이 맨 앞에 온다."""
 
 
 class MinHeap:
-    """push, pop, peek 및 heapify를 제공하는 최소 힙."""
-
     def __init__(self):
         self.items = []
 
     def push(self, item):
-        """요소를 삽입하고 위로 올리며 최소 힙 속성을 복구한다."""
-        raise NotImplementedError
+        self.items.append(item)
+        self._heapify_up(len(self.items) - 1)
 
     def pop(self):
-        """루트(최솟값)를 제거하고 최소 힙 속성을 복구한다."""
-        raise NotImplementedError
+        if not self.items:
+            return None
+        smallest = self.items[0]
+        last = self.items.pop()
+        if self.items:
+            self.items[0] = last
+            self._heapify_down(0)
+        return smallest
 
     def peek(self):
-        """최소 요소를 제거하지 않고 반환한다."""
-        raise NotImplementedError
+        if not self.items:
+            return None
+        return self.items[0]
 
     def size(self):
-        """현재 힙에 들어 있는 요소 수를 반환한다."""
-        raise NotImplementedError
+        return len(self.items)
 
     def _heapify_up(self, index):
-        """삽입된 요소를 부모와 비교하며 위쪽으로 이동시킨다."""
-        raise NotImplementedError
+        """부모가 더 크면 교환하며 올라간다."""
+        while index > 0:
+            parent = (index - 1) // 2
+            if self.items[parent] <= self.items[index]:
+                break
+            self.items[parent], self.items[index] = self.items[index], self.items[parent]
+            index = parent
 
     def _heapify_down(self, index):
-        """루트에서 자식과 비교하며 아래쪽으로 이동시킨다."""
-        raise NotImplementedError
+        """작은 자식과 교환하며 내려간다."""
+        count = len(self.items)
+        while True:
+            left = index * 2 + 1
+            right = index * 2 + 2
+            smallest = index
+            if left < count and self.items[left] < self.items[smallest]:
+                smallest = left
+            if right < count and self.items[right] < self.items[smallest]:
+                smallest = right
+            if smallest == index:
+                break
+            self.items[index], self.items[smallest] = self.items[smallest], self.items[index]
+            index = smallest
