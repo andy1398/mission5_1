@@ -9,4 +9,5 @@ def unknown_command(command):
 
 
 def wrong_number_of_arguments(command):
-    return "(error) ERR wrong number of arguments for '" + command.lower() + "' command"
+    name = command.lower()
+    return "(error) ERR wrong number of arguments for '" + name + "' command"
