@@ -1,36 +1,58 @@
-"""String 타입 명령어를 정의한다.
+"""문자열 키를 저장·조회·삭제하는 명령어."""
 
-실제 값은 Redis 저장소의 해시맵을 사용한다. SET/GET의 성공 시
-LRU를 갱신하고, 키 접근 전에 만료 여부를 확인하도록 구현한다.
-"""
+from mini_redis import Entry
+from memory import MemoryManager
+from errors import OOM_ERROR
 
 
 class StringCommands:
-    """SET, GET, DEL, EXISTS, DBSIZE, KEYS 명령어 처리기."""
-
     def __init__(self, redis):
         self.redis = redis
 
     def set(self, key, value):
-        """키에 값을 저장하며, 기존 TTL을 초기화하고 메모리 제한을 적용한다."""
-        raise NotImplementedError
+        """값을 저장하고 TTL을 초기화하며 LRU를 갱신한다."""
+        redis = self.redis
+        memory = MemoryManager(redis)
+        new_size = memory.entry_size(key, value)
+        if redis.maxmemory and new_size > redis.maxmemory:
+            return OOM_ERROR
+
+        old = redis.data.get(key)
+        if old is None:
+            entry = Entry(value)
+            redis.data.put(key, entry)
+            redis.used_memory += new_size
+        else:
+            redis.used_memory -= memory.entry_size(key, old.value)
+            old.value = value
+            old.expire_at = None
+            old.version += 1
+            redis.used_memory += new_size
+        redis.touch_key(key)
+        memory.evict_if_needed()
+        return "OK"
 
     def get(self, key):
-        """키를 조회하고, 조회 성공 시에만 LRU 사용 순서를 갱신한다."""
-        raise NotImplementedError
+        """키가 없으면 (nil), 있으면 값을 반환한다."""
+        self.redis.purge_expired()
+        entry = self.redis.data.get(key)
+        if entry is None:
+            return "(nil)"
+        self.redis.touch_key(key)
+        return entry.value
 
     def delete(self, key):
-        """키와 연결된 LRU/TTL 정보를 함께 삭제한다."""
-        raise NotImplementedError
+        self.redis.purge_expired()
+        return 1 if self.redis.remove_key(key) else 0
 
     def exists(self, key):
-        """만료 여부 확인 후 키의 존재 여부를 반환한다."""
-        raise NotImplementedError
+        self.redis.purge_expired()
+        return 1 if self.redis.data.contains(key) else 0
 
     def dbsize(self):
-        """만료된 키를 제외한 현재 키 개수를 반환한다."""
-        raise NotImplementedError
+        self.redis.purge_expired()
+        return self.redis.data.size()
 
     def keys(self):
-        """만료된 키를 제외한 모든 키 목록을 반환한다(패턴 매칭 없음)."""
-        raise NotImplementedError
+        self.redis.purge_expired()
+        return self.redis.data.keys()
