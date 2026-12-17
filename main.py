@@ -1,24 +1,34 @@
-"""Mini Redis 실행 진입점.
+"""터미널에서 명령어를 반복 입력하는 Mini Redis 실행 파일."""
 
-사용자 입력을 받아 명령어와 인자로 분리하고, MiniRedis에 실행을 위임한다.
-종료 명령(exit/quit) 전까지 REPL을 반복하는 부분은 직접 구현한다.
-"""
-
+import shlex
 from mini_redis import MiniRedis
 
 
 def parse_command(line):
-    """한 줄의 입력을 명령어와 인자 목록으로 변환한다.
-
-    따옴표로 감싼 값을 하나의 인자로 취급하도록 구현한다.
-    """
-    raise NotImplementedError
+    """공백으로 나누되 따옴표 안의 공백은 유지한다."""
+    parts = shlex.split(line)
+    if not parts:
+        return "", []
+    return parts[0].upper(), parts[1:]
 
 
 def main():
-    """mini-redis> 프롬프트에서 입력, 실행, 결과 출력을 반복한다."""
     redis = MiniRedis()
-    raise NotImplementedError
+    print("Mini Redis 시작! 종료: exit 또는 quit")
+    while True:
+        try:
+            line = input("mini-redis> ")
+            command, args = parse_command(line)
+            if not command:
+                continue
+            if command in ("EXIT", "QUIT"):
+                break
+            print(redis.execute(command, args))
+        except (EOFError, KeyboardInterrupt):
+            print()
+            break
+        except ValueError:
+            print("(error) 따옴표를 확인하세요.")
 
 
 if __name__ == "__main__":
