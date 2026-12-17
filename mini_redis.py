@@ -50,25 +50,36 @@ class MiniRedis:
         if command == "GET":
             return strings.get(args[0])
         if command == "DEL":
-            return str(strings.delete(args[0]))
+            result = strings.delete(args[0])
+            return str(result)
         if command == "EXISTS":
-            return str(strings.exists(args[0]))
+            result = strings.exists(args[0])
+            return str(result)
         if command == "DBSIZE":
-            return str(strings.dbsize())
+            result = strings.dbsize()
+            return str(result)
         if command == "KEYS":
-            return "\n".join(strings.keys()) or "(empty list)"
+            keys = strings.keys()
+            if len(keys) == 0:
+                return "(empty list)"
+            return "\n".join(keys)
         if command == "EXPIRE":
             try:
-                return str(ttl.expire(args[0], int(args[1])))
+                key = args[0]
+                seconds = int(args[1])
+                result = ttl.expire(key, seconds)
+                return str(result)
             except ValueError:
                 return INTEGER_ERROR
         if command == "TTL":
-            return str(ttl.ttl(args[0]))
+            result = ttl.ttl(args[0])
+            return str(result)
         if command == "CONFIG":
             if len(args) != 3 or args[0].upper() != "SET" or args[1].upper() != "MAXMEMORY":
                 return wrong_number_of_arguments(command)
             try:
-                return memory.config_set_maxmemory(int(args[2]))
+                limit = int(args[2])
+                return memory.config_set_maxmemory(limit)
             except ValueError:
                 return INTEGER_ERROR
         if command == "INFO":
@@ -83,7 +94,9 @@ class MiniRedis:
         if entry is None:
             return False
         from memory import MemoryManager
-        self.used_memory -= MemoryManager(self).entry_size(key, entry.value)
+        memory = MemoryManager(self)
+        size = memory.entry_size(key, entry.value)
+        self.used_memory = self.used_memory - size
         self.lru.remove_node(entry.lru_node)
         return True
 
@@ -101,10 +114,18 @@ class MiniRedis:
         """힙 맨 앞부터 이미 만료된 키를 삭제한다."""
         now = time.time()
         while self.expiration_heap.peek() is not None:
-            expire_at, key, version = self.expiration_heap.peek()
+            item = self.expiration_heap.peek()
+            expire_at = item[0]
+            key = item[1]
+            version = item[2]
             if expire_at > now:
                 break
             self.expiration_heap.pop()
             entry = self.data.get(key)
-            if entry and entry.version == version and entry.expire_at == expire_at:
-                self.remove_key(key)
+            if entry is None:
+                continue
+            if entry.version != version:
+                continue
+            if entry.expire_at != expire_at:
+                continue
+            self.remove_key(key)
