@@ -14,7 +14,7 @@ class StringCommands:
         redis = self.redis
         memory = MemoryManager(redis)
         new_size = memory.entry_size(key, value)
-        if redis.maxmemory and new_size > redis.maxmemory:
+        if redis.maxmemory > 0 and new_size > redis.maxmemory:
             return OOM_ERROR
 
         old = redis.data.get(key)
@@ -23,7 +23,8 @@ class StringCommands:
             redis.data.put(key, entry)
             redis.used_memory += new_size
         else:
-            redis.used_memory -= memory.entry_size(key, old.value)
+            old_size = memory.entry_size(key, old.value)
+            redis.used_memory = redis.used_memory - old_size
             old.value = value
             old.expire_at = None
             old.version += 1
@@ -43,11 +44,17 @@ class StringCommands:
 
     def delete(self, key):
         self.redis.purge_expired()
-        return 1 if self.redis.remove_key(key) else 0
+        removed = self.redis.remove_key(key)
+        if removed:
+            return 1
+        return 0
 
     def exists(self, key):
         self.redis.purge_expired()
-        return 1 if self.redis.data.contains(key) else 0
+        found = self.redis.data.contains(key)
+        if found:
+            return 1
+        return 0
 
     def dbsize(self):
         self.redis.purge_expired()
