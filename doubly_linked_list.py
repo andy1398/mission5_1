@@ -1,13 +1,7 @@
-"""LRU 사용 순서를 기록하는 이중 연결 리스트.
-
-앞(head)은 최근 사용, 뒤(tail)는 오래 사용하지 않은 키로 정한다.
-노드 참조가 주어졌을 때 삽입·삭제·이동을 O(1)에 처리하도록 구현한다.
-"""
+"""최근 사용한 키는 앞(head), 오래된 키는 뒤(tail)에 둔다."""
 
 
 class Node:
-    """양쪽 이웃 노드와 보관 데이터를 갖는 리스트 노드."""
-
     def __init__(self, data):
         self.prev = None
         self.next = None
@@ -15,33 +9,76 @@ class Node:
 
 
 class DoublyLinkedList:
-    """LRU 순서 갱신용 양방향 연결 리스트."""
-
     def __init__(self):
         self.head = None
         self.tail = None
         self._size = 0
 
     def insert_front(self, data):
-        """맨 앞에 새 노드를 삽입하고 노드를 반환한다."""
-        raise NotImplementedError
+        """앞에 새 노드를 추가한다."""
+        node = Node(data)
+        node.next = self.head
+        if self.head:
+            self.head.prev = node
+        else:
+            self.tail = node
+        self.head = node
+        self._size += 1
+        return node
 
     def insert_back(self, data):
-        """맨 뒤에 새 노드를 삽입하고 노드를 반환한다."""
-        raise NotImplementedError
+        """뒤에 새 노드를 추가한다."""
+        node = Node(data)
+        node.prev = self.tail
+        if self.tail:
+            self.tail.next = node
+        else:
+            self.head = node
+        self.tail = node
+        self._size += 1
+        return node
 
     def remove_front(self):
-        """맨 앞 노드를 제거한다."""
-        raise NotImplementedError
+        if self.head is None:
+            return None
+        node = self.head
+        self.remove_node(node)
+        return node
 
     def remove_back(self):
-        """맨 뒤 노드를 제거한다(LRU 제거의 기본 연산)."""
-        raise NotImplementedError
+        if self.tail is None:
+            return None
+        node = self.tail
+        self.remove_node(node)
+        return node
 
     def remove_node(self, node):
-        """노드 참조를 이용해 중간 탐색 없이 해당 노드를 제거한다."""
-        raise NotImplementedError
+        """앞뒤 노드를 직접 연결해 node를 제거한다."""
+        if node is None:
+            return
+        if node.prev:
+            node.prev.next = node.next
+        else:
+            self.head = node.next
+        if node.next:
+            node.next.prev = node.prev
+        else:
+            self.tail = node.prev
+        node.prev = None
+        node.next = None
+        self._size -= 1
 
     def move_to_front(self, node):
-        """기존 노드를 맨 앞으로 이동하여 최근 사용으로 표시한다."""
-        raise NotImplementedError
+        """기존 노드를 제거하지 않고 맨 앞으로 옮긴다."""
+        if node is None or node is self.head:
+            return
+        if node.prev:
+            node.prev.next = node.next
+        if node.next:
+            node.next.prev = node.prev
+        else:
+            self.tail = node.prev
+        node.prev = None
+        node.next = self.head
+        self.head.prev = node
+        self.head = node
