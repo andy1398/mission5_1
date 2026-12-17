@@ -1,41 +1,58 @@
 # Mini Redis
 
-Python 3.8+ 기반 CLI Mini Redis 학습 프로젝트입니다.
+Python 3.8+로 만든 간단한 CLI Mini Redis 학습 프로젝트입니다.
 
-> **현재 상태: 설계용 뼈대만 작성됨.** 함수 이름, 클래스, 필드, 설명(docstring)이 정의되어 있습니다. 명령어 실행과 자료구조 알고리즘은 아직 구현되지 않았고, 호출하면 `NotImplementedError`가 발생합니다.
-
-## 파일 구조와 역할
-
-| 파일 | 역할 |
-| --- | --- |
-| `main.py` | CLI 진입점, 명령어 파싱, REPL 반복 |
-| `mini_redis.py` | 저장소의 전체 상태와 자료구조 간 일관성 조율 |
-| `string_commands.py` | SET, GET, DEL, EXISTS, DBSIZE, KEYS |
-| `memory.py` | maxmemory, used_memory, evicted_keys, LRU 자동 제거 |
-| `ttl.py` | EXPIRE, TTL, 만료 여부 검사 |
-| `errors.py` | 표준 에러 문자열 |
-| `hashmap.py` | 해시 함수, 체이닝, 로드 팩터 기반 확장 |
-| `doubly_linked_list.py` | 최근 사용 순서 추적을 위한 O(1) 노드 연산 |
-| `min_heap.py` | 만료 시각 우선순위 처리 |
-
-## 자료구조 관계
-
-- **HashMap**: 실제 `key → Entry` 데이터를 보관합니다.
-- **DoublyLinkedList**: 최근 사용한 키를 앞쪽에 놓고 가장 오래된 키를 뒤쪽에 둡니다.
-- **MinHeap**: 키별 만료 시각을 최소 힙으로 추적합니다.
-- **MiniRedis**: 세 구조를 연결하여 SET/GET/DEL, LRU, TTL을 함께 처리합니다.
-
-## 단계별 구현 제안
-
-1. `doubly_linked_list.py` 기본 연산
-2. `hashmap.py` 해싱·체이닝·확장
-3. `min_heap.py` 삽입·삭제·정렬 복구
-4. `mini_redis.py`의 데이터·메모리·만료 상태 관리
-5. String, Memory, TTL 명령어와 에러 처리
-6. `main.py` REPL 연결 및 테스트
-
-## 실행(구현 완료 후)
+## 실행
 
 ```bash
 python main.py
 ```
+
+## 사용 예시
+
+```text
+mini-redis> SET name "hello world"
+OK
+mini-redis> GET name
+hello world
+mini-redis> EXISTS name
+1
+mini-redis> EXPIRE name 60
+1
+mini-redis> TTL name
+59
+mini-redis> DBSIZE
+1
+mini-redis> KEYS
+name
+mini-redis> DEL name
+1
+mini-redis> CONFIG SET MAXMEMORY 100
+OK
+mini-redis> INFO MEMORY
+used_memory:0
+maxmemory:100
+evicted_keys:0
+mini-redis> exit
+```
+
+## 파일 설명
+
+| 파일 | 기능 |
+| --- | --- |
+| `main.py` | CLI 입력/출력 |
+| `mini_redis.py` | 명령어 분배 및 상태 관리 |
+| `string_commands.py` | SET, GET, DEL, EXISTS, DBSIZE, KEYS |
+| `memory.py` | 메모리 사용량 계산, LRU 제거 |
+| `ttl.py` | EXPIRE, TTL |
+| `errors.py` | 오류 문자열 |
+| `hashmap.py` | 체이닝 해시맵, 리사이징 |
+| `doubly_linked_list.py` | LRU 사용 순서 |
+| `min_heap.py` | TTL 만료 시각 정렬 |
+
+## 간단한 구현 방식
+
+- 해시맵의 해시는 문자 코드 합계를 사용하므로 교육용이며 충돌이 많을 수 있습니다.
+- 메모리 사용량은 키와 값의 UTF-8 바이트 길이만 합산합니다. Python 객체 자체의 메모리 크기는 계산하지 않습니다.
+- TTL은 명령어를 실행할 때 만료된 키를 정리합니다. 백그라운드 스레드는 없습니다.
+- 복잡한 Redis 기능 없이 기본 데이터 구조 연습에 초점을 맞췄습니다.
