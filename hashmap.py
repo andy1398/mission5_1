@@ -1,13 +1,7 @@
-"""내장 dict/set 대신 체이닝 방식 해시맵을 직접 구현한다.
-
-버킷은 배열로 보관하고 동일 해시 인덱스의 항목은 연결 구조로 연결한다.
-로드 팩터가 0.75를 초과하면 버킷 수를 두 배로 늘리고 재배치한다.
-"""
+"""체이닝 방식 해시맵. 충돌한 항목은 연결 리스트로 저장한다."""
 
 
 class HashEntry:
-    """해시 버킷의 한 항목: key, value, next."""
-
     def __init__(self, key, value, next_entry=None):
         self.key = key
         self.value = value
@@ -15,41 +9,78 @@ class HashEntry:
 
 
 class HashMap:
-    """문자열 키의 해싱·충돌 처리·리사이징을 담당한다."""
-
     def __init__(self, initial_capacity=8):
         self.capacity = initial_capacity
         self.buckets = [None] * initial_capacity
         self._size = 0
 
     def _hash(self, key):
-        """키 문자열을 버킷 인덱스로 변환하는 해시 함수를 구현한다."""
-        raise NotImplementedError
+        """문자열의 글자 코드를 더해 버킷 위치를 계산한다."""
+        return sum(ord(char) for char in key) % self.capacity
 
     def _resize(self):
-        """로드 팩터 초과 시 버킷을 두 배로 늘리고 항목을 재배치한다."""
-        raise NotImplementedError
+        """버킷 크기를 두 배로 늘리고 기존 데이터를 다시 넣는다."""
+        old_buckets = self.buckets
+        self.capacity *= 2
+        self.buckets = [None] * self.capacity
+        self._size = 0
+        for bucket in old_buckets:
+            current = bucket
+            while current:
+                self.put(current.key, current.value)
+                current = current.next
 
     def put(self, key, value):
-        """새 키를 저장하거나 기존 키의 값을 덮어쓴다."""
-        raise NotImplementedError
+        """기존 키는 덮어쓰고, 새 키는 해당 버킷 앞에 추가한다."""
+        index = self._hash(key)
+        current = self.buckets[index]
+        while current:
+            if current.key == key:
+                current.value = value
+                return
+            current = current.next
+        self.buckets[index] = HashEntry(key, value, self.buckets[index])
+        self._size += 1
+        if self._size / self.capacity > 0.75:
+            self._resize()
 
     def get(self, key):
-        """키에 대응하는 값을 조회한다."""
-        raise NotImplementedError
+        """연결 리스트를 따라가며 키를 찾는다."""
+        current = self.buckets[self._hash(key)]
+        while current:
+            if current.key == key:
+                return current.value
+            current = current.next
+        return None
 
     def remove(self, key):
-        """키 항목을 제거한다."""
-        raise NotImplementedError
+        """버킷에서 해당 키를 제거한다."""
+        index = self._hash(key)
+        current = self.buckets[index]
+        previous = None
+        while current:
+            if current.key == key:
+                if previous is None:
+                    self.buckets[index] = current.next
+                else:
+                    previous.next = current.next
+                self._size -= 1
+                return current.value
+            previous = current
+            current = current.next
+        return None
 
     def contains(self, key):
-        """키 존재 여부를 확인한다."""
-        raise NotImplementedError
+        return self.get(key) is not None
 
     def keys(self):
-        """모든 키를 순회해 목록으로 반환한다."""
-        raise NotImplementedError
+        result = []
+        for bucket in self.buckets:
+            current = bucket
+            while current:
+                result.append(current.key)
+                current = current.next
+        return result
 
     def size(self):
-        """현재 저장된 항목 수를 반환한다."""
-        raise NotImplementedError
+        return self._size
