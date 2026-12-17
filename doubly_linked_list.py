@@ -18,7 +18,7 @@ class DoublyLinkedList:
         """앞에 새 노드를 추가한다."""
         node = Node(data)
         node.next = self.head
-        if self.head:
+        if self.head is not None:
             self.head.prev = node
         else:
             self.tail = node
@@ -30,7 +30,7 @@ class DoublyLinkedList:
         """뒤에 새 노드를 추가한다."""
         node = Node(data)
         node.prev = self.tail
-        if self.tail:
+        if self.tail is not None:
             self.tail.next = node
         else:
             self.head = node
@@ -56,11 +56,11 @@ class DoublyLinkedList:
         """앞뒤 노드를 직접 연결해 node를 제거한다."""
         if node is None:
             return
-        if node.prev:
+        if node.prev is not None:
             node.prev.next = node.next
         else:
             self.head = node.next
-        if node.next:
+        if node.next is not None:
             node.next.prev = node.prev
         else:
             self.tail = node.prev
@@ -70,11 +70,13 @@ class DoublyLinkedList:
 
     def move_to_front(self, node):
         """기존 노드를 제거하지 않고 맨 앞으로 옮긴다."""
-        if node is None or node is self.head:
+        if node is None:
             return
-        if node.prev:
+        if node is self.head:
+            return
+        if node.prev is not None:
             node.prev.next = node.next
-        if node.next:
+        if node.next is not None:
             node.next.prev = node.prev
         else:
             self.tail = node.prev
