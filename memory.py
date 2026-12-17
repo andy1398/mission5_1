@@ -1,19 +1,27 @@
 """메모리 제한과 LRU 방식의 오래된 키 제거."""
 
-class MemoryManager:
-    def __init__(self, redis):
-        self.redis = redis
+from __future__ import annotations
 
-    def entry_size(self, key, value):
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from mini_redis import MiniRedis
+
+
+class MemoryManager:
+    def __init__(self, redis: MiniRedis) -> None:
+        self.redis: MiniRedis = redis
+
+    def entry_size(self, key: str, value: str) -> int:
         """키와 값의 UTF-8 바이트 수 합계."""
-        key_bytes = key.encode("utf-8")
-        value_bytes = value.encode("utf-8")
-        key_size = len(key_bytes)
-        value_size = len(value_bytes)
-        total_size = key_size + value_size
+        key_bytes: bytes = key.encode("utf-8")
+        value_bytes: bytes = value.encode("utf-8")
+        key_size: int = len(key_bytes)
+        value_size: int = len(value_bytes)
+        total_size: int = key_size + value_size
         return total_size
 
-    def config_set_maxmemory(self, bytes_limit):
+    def config_set_maxmemory(self, bytes_limit: int) -> str:
         """0은 무제한, 양수는 최대 바이트 수."""
         if bytes_limit < 0:
             from errors import INTEGER_ERROR
@@ -23,25 +31,25 @@ class MemoryManager:
         self.evict_if_needed()
         return "OK"
 
-    def info_memory(self):
+    def info_memory(self) -> str:
         """메모리 사용량과 제거된 키 수를 출력한다."""
         self.redis.purge_expired()
-        used = str(self.redis.used_memory)
-        maximum = str(self.redis.maxmemory)
-        evicted = str(self.redis.evicted_keys)
-        result = "used_memory:" + used
+        used: str = str(self.redis.used_memory)
+        maximum: str = str(self.redis.maxmemory)
+        evicted: str = str(self.redis.evicted_keys)
+        result: str = "used_memory:" + used
         result = result + "\nmaxmemory:" + maximum
         result = result + "\nevicted_keys:" + evicted
         return result
 
-    def evict_if_needed(self):
+    def evict_if_needed(self) -> None:
         """제한을 넘으면 LRU 뒤쪽 키를 제거한다."""
-        redis = self.redis
+        redis: MiniRedis = self.redis
         if redis.maxmemory == 0:
             return
         while redis.used_memory > redis.maxmemory:
             if redis.lru.tail is None:
                 break
-            key = redis.lru.tail.data
+            key: str = redis.lru.tail.data
             redis.remove_key(key)
             redis.evicted_keys += 1

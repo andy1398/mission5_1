@@ -1,72 +1,78 @@
 """체이닝 방식 해시맵. 충돌한 항목은 연결 리스트로 저장한다."""
 
+from __future__ import annotations
 
-class HashEntry:
-    def __init__(self, key, value, next_entry=None):
-        self.key = key
-        self.value = value
-        self.next = next_entry
+from typing import Generic, List, Optional, TypeVar
+
+V = TypeVar("V")
 
 
-class HashMap:
-    def __init__(self, initial_capacity=8):
-        self.capacity = initial_capacity
-        self.buckets = [None] * initial_capacity
-        self._size = 0
+class HashEntry(Generic[V]):
+    def __init__(self, key: str, value: V, next_entry: Optional[HashEntry[V]] = None) -> None:
+        self.key: str = key
+        self.value: V = value
+        self.next: Optional[HashEntry[V]] = next_entry
 
-    def _hash(self, key):
+
+class HashMap(Generic[V]):
+    def __init__(self, initial_capacity: int = 8) -> None:
+        self.capacity: int = initial_capacity
+        self.buckets: List[Optional[HashEntry[V]]] = [None] * initial_capacity
+        self._size: int = 0
+
+    def _hash(self, key: str) -> int:
         """문자열의 글자 코드를 더해 버킷 위치를 계산한다."""
-        total = 0
+        total: int = 0
         for char in key:
-            number = ord(char)
+            number: int = ord(char)
             total = total + number
-        index = total % self.capacity
+        index: int = total % self.capacity
         return index
 
-    def _resize(self):
+    def _resize(self) -> None:
         """버킷 크기를 두 배로 늘리고 기존 데이터를 다시 넣는다."""
-        old_buckets = self.buckets
+        old_buckets: List[Optional[HashEntry[V]]] = self.buckets
         self.capacity *= 2
         self.buckets = [None] * self.capacity
         self._size = 0
         for bucket in old_buckets:
-            current = bucket
+            current: Optional[HashEntry[V]] = bucket
             while current is not None:
                 self.put(current.key, current.value)
                 current = current.next
 
-    def put(self, key, value):
+    def put(self, key: str, value: V) -> None:
         """기존 키는 덮어쓰고, 새 키는 해당 버킷 앞에 추가한다."""
-        index = self._hash(key)
-        current = self.buckets[index]
+        index: int = self._hash(key)
+        current: Optional[HashEntry[V]] = self.buckets[index]
         while current is not None:
             if current.key == key:
                 current.value = value
                 return
             current = current.next
-        old_head = self.buckets[index]
-        new_entry = HashEntry(key, value, old_head)
+        old_head: Optional[HashEntry[V]] = self.buckets[index]
+        new_entry: HashEntry[V] = HashEntry(key, value, old_head)
         self.buckets[index] = new_entry
         self._size += 1
-        load_factor = self._size / self.capacity
+        load_factor: float = self._size / self.capacity
         if load_factor > 0.75:
             self._resize()
 
-    def get(self, key):
+    def get(self, key: str) -> Optional[V]:
         """연결 리스트를 따라가며 키를 찾는다."""
-        index = self._hash(key)
-        current = self.buckets[index]
+        index: int = self._hash(key)
+        current: Optional[HashEntry[V]] = self.buckets[index]
         while current is not None:
             if current.key == key:
                 return current.value
             current = current.next
         return None
 
-    def remove(self, key):
+    def remove(self, key: str) -> Optional[V]:
         """버킷에서 해당 키를 제거한다."""
-        index = self._hash(key)
-        current = self.buckets[index]
-        previous = None
+        index: int = self._hash(key)
+        current: Optional[HashEntry[V]] = self.buckets[index]
+        previous: Optional[HashEntry[V]] = None
         while current is not None:
             if current.key == key:
                 if previous is None:
@@ -79,20 +85,20 @@ class HashMap:
             current = current.next
         return None
 
-    def contains(self, key):
-        value = self.get(key)
+    def contains(self, key: str) -> bool:
+        value: V = self.get(key)
         if value is None:
             return False
         return True
 
-    def keys(self):
-        result = []
+    def keys(self) -> List[str]:
+        result: List[str] = []
         for bucket in self.buckets:
-            current = bucket
+            current: Optional[HashEntry[V]] = bucket
             while current is not None:
                 result.append(current.key)
                 current = current.next
         return result
 
-    def size(self):
+    def size(self) -> int:
         return self._size
