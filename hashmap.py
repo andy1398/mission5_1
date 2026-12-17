@@ -16,7 +16,12 @@ class HashMap:
 
     def _hash(self, key):
         """문자열의 글자 코드를 더해 버킷 위치를 계산한다."""
-        return sum(ord(char) for char in key) % self.capacity
+        total = 0
+        for char in key:
+            number = ord(char)
+            total = total + number
+        index = total % self.capacity
+        return index
 
     def _resize(self):
         """버킷 크기를 두 배로 늘리고 기존 데이터를 다시 넣는다."""
@@ -26,7 +31,7 @@ class HashMap:
         self._size = 0
         for bucket in old_buckets:
             current = bucket
-            while current:
+            while current is not None:
                 self.put(current.key, current.value)
                 current = current.next
 
@@ -34,20 +39,24 @@ class HashMap:
         """기존 키는 덮어쓰고, 새 키는 해당 버킷 앞에 추가한다."""
         index = self._hash(key)
         current = self.buckets[index]
-        while current:
+        while current is not None:
             if current.key == key:
                 current.value = value
                 return
             current = current.next
-        self.buckets[index] = HashEntry(key, value, self.buckets[index])
+        old_head = self.buckets[index]
+        new_entry = HashEntry(key, value, old_head)
+        self.buckets[index] = new_entry
         self._size += 1
-        if self._size / self.capacity > 0.75:
+        load_factor = self._size / self.capacity
+        if load_factor > 0.75:
             self._resize()
 
     def get(self, key):
         """연결 리스트를 따라가며 키를 찾는다."""
-        current = self.buckets[self._hash(key)]
-        while current:
+        index = self._hash(key)
+        current = self.buckets[index]
+        while current is not None:
             if current.key == key:
                 return current.value
             current = current.next
@@ -58,7 +67,7 @@ class HashMap:
         index = self._hash(key)
         current = self.buckets[index]
         previous = None
-        while current:
+        while current is not None:
             if current.key == key:
                 if previous is None:
                     self.buckets[index] = current.next
@@ -71,13 +80,16 @@ class HashMap:
         return None
 
     def contains(self, key):
-        return self.get(key) is not None
+        value = self.get(key)
+        if value is None:
+            return False
+        return True
 
     def keys(self):
         result = []
         for bucket in self.buckets:
             current = bucket
-            while current:
+            while current is not None:
                 result.append(current.key)
                 current = current.next
         return result
