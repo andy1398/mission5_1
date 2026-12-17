@@ -16,9 +16,11 @@ class TTLManager:
         if seconds <= 0:
             self.redis.remove_key(key)
             return 1
-        entry.expire_at = time.time() + seconds
+        now = time.time()
+        entry.expire_at = now + seconds
         entry.version += 1
-        self.redis.expiration_heap.push((entry.expire_at, key, entry.version))
+        item = (entry.expire_at, key, entry.version)
+        self.redis.expiration_heap.push(item)
         return 1
 
     def ttl(self, key):
@@ -29,8 +31,20 @@ class TTLManager:
             return -2
         if entry.expire_at is None:
             return -1
-        return max(0, int(entry.expire_at - time.time()))
+        now = time.time()
+        remaining = entry.expire_at - now
+        seconds = int(remaining)
+        if seconds < 0:
+            return 0
+        return seconds
 
     def is_expired(self, key):
         entry = self.redis.data.get(key)
-        return entry is not None and entry.expire_at is not None and entry.expire_at <= time.time()
+        if entry is None:
+            return False
+        if entry.expire_at is None:
+            return False
+        now = time.time()
+        if entry.expire_at <= now:
+            return True
+        return False
