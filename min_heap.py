@@ -7,20 +7,21 @@ class MinHeap:
 
     def push(self, item):
         self.items.append(item)
-        self._heapify_up(len(self.items) - 1)
+        index = len(self.items) - 1
+        self._heapify_up(index)
 
     def pop(self):
-        if not self.items:
+        if len(self.items) == 0:
             return None
         smallest = self.items[0]
         last = self.items.pop()
-        if self.items:
+        if len(self.items) > 0:
             self.items[0] = last
             self._heapify_down(0)
         return smallest
 
     def peek(self):
-        if not self.items:
+        if len(self.items) == 0:
             return None
         return self.items[0]
 
@@ -33,7 +34,9 @@ class MinHeap:
             parent = (index - 1) // 2
             if self.items[parent] <= self.items[index]:
                 break
-            self.items[parent], self.items[index] = self.items[index], self.items[parent]
+            temp = self.items[parent]
+            self.items[parent] = self.items[index]
+            self.items[index] = temp
             index = parent
 
     def _heapify_down(self, index):
@@ -43,11 +46,15 @@ class MinHeap:
             left = index * 2 + 1
             right = index * 2 + 2
             smallest = index
-            if left < count and self.items[left] < self.items[smallest]:
-                smallest = left
-            if right < count and self.items[right] < self.items[smallest]:
-                smallest = right
+            if left < count:
+                if self.items[left] < self.items[smallest]:
+                    smallest = left
+            if right < count:
+                if self.items[right] < self.items[smallest]:
+                    smallest = right
             if smallest == index:
                 break
-            self.items[index], self.items[smallest] = self.items[smallest], self.items[index]
+            temp = self.items[index]
+            self.items[index] = self.items[smallest]
+            self.items[smallest] = temp
             index = smallest
