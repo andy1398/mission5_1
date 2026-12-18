@@ -1,11 +1,12 @@
-"""문자열 키를 저장·조회·삭제하는 명령어."""
+"""String commands: SET, GET, DEL, EXISTS, DBSIZE, KEYS."""
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, List, Optional
-from mini_redis import Entry
-from memory import MemoryManager
+
 from errors import OOM_ERROR
+from memory import MemoryManager
+from mini_redis import Entry
 
 if TYPE_CHECKING:
     from mini_redis import MiniRedis
@@ -16,7 +17,7 @@ class StringCommands:
         self.redis: MiniRedis = redis
 
     def set(self, key: str, value: str) -> str:
-        """값을 저장하고 TTL을 초기화하며 LRU를 갱신한다."""
+        """Write a value, clear its TTL and mark it most recently used."""
         redis: MiniRedis = self.redis
         memory: MemoryManager = MemoryManager(redis)
         new_size: int = memory.entry_size(key, value)
@@ -25,42 +26,34 @@ class StringCommands:
 
         old: Optional[Entry] = redis.data.get(key)
         if old is None:
-            entry: Entry = Entry(value)
-            redis.data.put(key, entry)
+            redis.data.put(key, Entry(value))
             redis.used_memory += new_size
         else:
-            old_size: int = memory.entry_size(key, old.value)
-            redis.used_memory = redis.used_memory - old_size
+            redis.used_memory -= memory.entry_size(key, old.value)
             old.value = value
             old.expire_at = None
-            old.version += 1
+            old.version = redis.next_ttl_version()
             redis.used_memory += new_size
+
         redis.touch_key(key)
         memory.evict_if_needed()
         return "OK"
 
-    def get(self, key: str) -> str:
-        """키가 없으면 (nil), 있으면 값을 반환한다."""
+    def get(self, key: str) -> Optional[str]:
         self.redis.purge_expired()
         entry: Optional[Entry] = self.redis.data.get(key)
         if entry is None:
-            return "(nil)"
+            return None
         self.redis.touch_key(key)
         return entry.value
 
     def delete(self, key: str) -> int:
         self.redis.purge_expired()
-        removed: bool = self.redis.remove_key(key)
-        if removed:
-            return 1
-        return 0
+        return int(self.redis.remove_key(key))
 
     def exists(self, key: str) -> int:
         self.redis.purge_expired()
-        found: bool = self.redis.data.contains(key)
-        if found:
-            return 1
-        return 0
+        return int(self.redis.data.contains(key))
 
     def dbsize(self) -> int:
         self.redis.purge_expired()
