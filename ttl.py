@@ -1,4 +1,4 @@
-"""EXPIRE and TTL backed by the custom min heap."""
+"""직접 구현한 최소 힙을 사용하여 EXPIRE와 TTL 명령어를 처리한다."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ class TTLManager:
         self.redis: MiniRedis = redis
 
     def expire(self, key: str, seconds: int) -> int:
-        """Set a deadline, or delete immediately when seconds <= 0."""
+        """만료 시각을 설정하고, 지정한 시간이 0 이하이면 키를 즉시 삭제한다."""
         self.redis.purge_expired()
         entry: Optional[Entry] = self.redis.data.get(key)
         if entry is None:
@@ -32,7 +32,7 @@ class TTLManager:
         return 1
 
     def ttl(self, key: str) -> int:
-        """Return -2 if missing, -1 if persistent, else whole seconds left."""
+        """키가 없으면 -2, 만료 시간이 없으면 -1, 그 외에는 남은 시간을 초 단위 정수로 반환한다."""
         self.redis.purge_expired()
         entry: Optional[Entry] = self.redis.data.get(key)
         if entry is None:

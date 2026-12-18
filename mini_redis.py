@@ -1,4 +1,4 @@
-"""Mini Redis command routing and shared hash map/LRU/TTL state."""
+"""Mini Redis 명령어를 처리하고 해시맵, 최근 사용 순서, 만료 시간을 관리한다."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from min_heap import Expiration, MinHeap
 
 
 def bulk_string(value: str) -> str:
-    """Render a Python string as the quoted output of redis-cli."""
+    """파이썬 문자열을 redis-cli처럼 큰따옴표로 감싸 출력한다."""
     escaped = value.replace("\\", "\\\\").replace('"', '\\"')
     escaped = escaped.replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t")
     return '"' + escaped + '"'
@@ -23,7 +23,7 @@ def integer(value: int) -> str:
 
 
 class Entry:
-    """Stored value, optional deadline and position in the LRU list."""
+    """저장된 값과 선택적인 만료 시각, 최근 사용 목록의 노드 위치를 보관한다."""
 
     def __init__(self, value: str) -> None:
         self.value: str = value
@@ -43,12 +43,12 @@ class MiniRedis:
         self._next_ttl_version: int = 0
 
     def next_ttl_version(self) -> int:
-        """Unique token prevents stale heap items matching a recreated key."""
+        """키를 삭제하고 다시 만들었을 때 이전 만료 정보와 혼동하지 않도록 고유 번호를 만든다."""
         self._next_ttl_version += 1
         return self._next_ttl_version
 
     def execute(self, command: str, args: List[str]) -> str:
-        """Dispatch a parsed command and return redis-cli-style output."""
+        """분리된 명령어를 해당 기능에 전달하고 redis-cli 형식의 결과를 반환한다."""
         from memory import MemoryManager
         from string_commands import StringCommands
         from ttl import TTLManager
@@ -105,7 +105,7 @@ class MiniRedis:
         return unknown_command(command)
 
     def remove_key(self, key: str) -> bool:
-        """Remove key and keep memory usage and LRU list consistent."""
+        """키를 삭제하면서 메모리 사용량과 최근 사용 목록도 함께 갱신한다."""
         entry: Optional[Entry] = self.data.remove(key)
         if entry is None:
             return False
@@ -125,7 +125,7 @@ class MiniRedis:
             self.lru.move_to_front(entry.lru_node)
 
     def purge_expired(self) -> None:
-        """Delete only heap items that still refer to the active deadline."""
+        """힙에 저장된 만료 정보 중 현재 키의 유효한 만료 시각과 일치하는 항목만 삭제한다."""
         now: float = time.time()
         while True:
             item: Optional[Expiration] = self.expiration_heap.peek()

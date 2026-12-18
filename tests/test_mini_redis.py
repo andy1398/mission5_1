@@ -1,4 +1,4 @@
-"""Regression tests for Mini Redis commands and handwritten data structures."""
+"""Mini Redis 명령어와 직접 구현한 자료구조의 회귀 테스트."""
 
 import unittest
 from unittest.mock import patch
@@ -84,7 +84,7 @@ class CommandTests(unittest.TestCase):
         self.run_command("CONFIG", "SET", "MAXMEMORY", "4")
         self.run_command("SET", "a", "1")
         self.run_command("SET", "b", "2")
-        self.run_command("GET", "a")  # b is now LRU
+        self.run_command("GET", "a")  # 이제 b가 가장 오래전에 사용된 키이다.
         self.run_command("SET", "c", "3")
         self.assertEqual(self.run_command("EXISTS", "b"), "(integer) 0")
         self.assertEqual(self.run_command("EXISTS", "a"), "(integer) 1")

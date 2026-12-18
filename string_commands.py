@@ -1,4 +1,4 @@
-"""String commands: SET, GET, DEL, EXISTS, DBSIZE, KEYS."""
+"""문자열 관련 명령어: SET, GET, DEL, EXISTS, DBSIZE, KEYS."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ class StringCommands:
         self.redis: MiniRedis = redis
 
     def set(self, key: str, value: str) -> str:
-        """Write a value, clear its TTL and mark it most recently used."""
+        """값을 저장하고 기존 만료 시간을 해제한 뒤 가장 최근에 사용한 키로 표시한다."""
         redis: MiniRedis = self.redis
         memory: MemoryManager = MemoryManager(redis)
         new_size: int = memory.entry_size(key, value)

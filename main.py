@@ -1,4 +1,4 @@
-"""Interactive command-line entry point for Mini Redis."""
+"""Mini Redis의 명령어를 입력받는 대화형 실행 파일."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from mini_redis import MiniRedis
 
 
 def parse_command(line: str) -> Tuple[str, List[str]]:
-    """Split on whitespace except inside quotes."""
+    """따옴표 안의 공백은 유지하고, 나머지 공백을 기준으로 명령어를 나눈다."""
     parts: List[str] = shlex.split(line)
     if not parts:
         return "", []

@@ -71,9 +71,9 @@ class TreeTests(unittest.TestCase):
         tree = BinarySearchTree()
         for value in (5, 3, 7, 2, 4, 6, 8):
             tree.insert(value)
-        self.assertTrue(tree.delete(2))  # leaf
-        self.assertTrue(tree.delete(3))  # one child
-        self.assertTrue(tree.delete(5))  # two children, root
+        self.assertTrue(tree.delete(2))  # 자식 노드가 없는 경우
+        self.assertTrue(tree.delete(3))  # 자식 노드가 하나인 경우
+        self.assertTrue(tree.delete(5))  # 자식 노드가 두 개이며 루트 노드인 경우
         self.assertFalse(tree.delete(99))
         self.assertEqual(tree.inorder(), [4, 6, 7, 8])
         for value in (4, 6, 7, 8):
