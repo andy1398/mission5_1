@@ -1,20 +1,19 @@
-"""터미널에서 명령어를 반복 입력하는 Mini Redis 실행 파일."""
+"""Interactive command-line entry point for Mini Redis."""
 
-from typing import List, Tuple
+from __future__ import annotations
+
 import shlex
+from typing import List, Tuple
+
 from mini_redis import MiniRedis
 
 
 def parse_command(line: str) -> Tuple[str, List[str]]:
-    """공백으로 나누되 따옴표 안의 공백은 유지한다."""
+    """Split on whitespace except inside quotes."""
     parts: List[str] = shlex.split(line)
-    if len(parts) == 0:
+    if not parts:
         return "", []
-    command: str = parts[0].upper()
-    args: List[str] = []
-    for index in range(1, len(parts)):
-        args.append(parts[index])
-    return command, args
+    return parts[0].upper(), parts[1:]
 
 
 def main() -> None:
@@ -24,17 +23,16 @@ def main() -> None:
         try:
             line: str = input("mini-redis> ")
             command, args = parse_command(line)
-            if command == "":
+            if not command:
                 continue
             if command in ("EXIT", "QUIT"):
                 break
-            result: str = redis.execute(command, args)
-            print(result)
+            print(redis.execute(command, args))
         except (EOFError, KeyboardInterrupt):
             print()
             break
         except ValueError:
-            print("(error) 따옴표를 확인하세요.")
+            print("(error) ERR invalid quoted string")
 
 
 if __name__ == "__main__":
