@@ -6,6 +6,7 @@ from typing import Optional
 from bonus.binary_tree import BinaryTree, TreeNode
 
 
+# 값의 크기에 따라 노드를 배치하여 탐색, 삽입, 삭제를 수행하는 클래스.
 class BinarySearchTree(BinaryTree[int]):
     def insert(self, value: int) -> TreeNode[int]:
         if self.root is None:

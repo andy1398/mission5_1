@@ -8,6 +8,7 @@ from typing import Generic, Iterator, TypeVar, cast
 T = TypeVar("T")
 
 
+# 저장 공간을 자동으로 확장하며 원소를 관리하는 동적 배열 클래스.
 class DynamicArray(Generic[T]):
     def __init__(self, capacity: int = 4) -> None:
         if capacity < 1:

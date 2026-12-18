@@ -8,6 +8,7 @@ from bonus.dynamic_array import DynamicArray
 T = TypeVar("T")
 
 
+# 이진 트리의 값과 왼쪽 및 오른쪽 자식 노드를 저장하는 클래스.
 class TreeNode(Generic[T]):
     def __init__(self, value: T) -> None:
         self.value = value
@@ -15,6 +16,7 @@ class TreeNode(Generic[T]):
         self.right: Optional[TreeNode[T]] = None
 
 
+# 이진 트리의 노드 삽입과 순회를 구현하는 클래스.
 class BinaryTree(Generic[T]):
     def __init__(self) -> None:
         self.root: Optional[TreeNode[T]] = None

@@ -22,6 +22,7 @@ def integer(value: int) -> str:
     return "(integer) " + str(value)
 
 
+# 키에 대응하는 값과 만료 및 LRU 관리 정보를 저장하는 클래스.
 class Entry:
     """저장된 값과 선택적인 만료 시각, 최근 사용 목록의 노드 위치를 보관한다."""
 
@@ -32,6 +33,7 @@ class Entry:
         self.version: int = 0
 
 
+# 명령어를 처리하고 전체 Redis 기능을 관리하는 클래스.
 class MiniRedis:
     def __init__(self) -> None:
         self.data: HashMap[Entry] = HashMap()

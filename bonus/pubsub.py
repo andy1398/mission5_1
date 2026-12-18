@@ -9,6 +9,7 @@ from bonus.dynamic_array import DynamicArray
 Message = Tuple[str, str]
 
 
+# 채널 구독과 메시지 발행 및 수신을 관리하는 클래스.
 class PubSub:
     def __init__(self) -> None:
         self.channels: HashMap[DynamicArray[str]] = HashMap()

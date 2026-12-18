@@ -8,6 +8,7 @@ from mini_redis import MiniRedis, bulk_string, integer
 from bonus.pubsub import PubSub
 
 
+# 기본 Mini Redis에 발행 및 구독 기능을 확장하는 클래스.
 class ExtendedMiniRedis(MiniRedis):
     def __init__(self) -> None:
         super().__init__()

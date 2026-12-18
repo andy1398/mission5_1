@@ -8,6 +8,7 @@ if TYPE_CHECKING:
     from mini_redis import MiniRedis
 
 
+# 메모리 사용량과 제한을 관리하고 필요하면 키를 제거하는 클래스.
 class MemoryManager:
     def __init__(self, redis: MiniRedis) -> None:
         self.redis: MiniRedis = redis

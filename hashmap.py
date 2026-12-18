@@ -7,6 +7,7 @@ from typing import Generic, List, Optional, TypeVar
 V = TypeVar("V")
 
 
+# 해시맵의 키와 값 및 충돌 연결 정보를 저장하는 클래스.
 class HashEntry(Generic[V]):
     def __init__(self, key: str, value: V, next_entry: Optional[HashEntry[V]] = None) -> None:
         self.key: str = key
@@ -14,6 +15,7 @@ class HashEntry(Generic[V]):
         self.next: Optional[HashEntry[V]] = next_entry
 
 
+# 키와 값을 효율적으로 저장하고 조회하는 해시맵 클래스.
 class HashMap(Generic[V]):
     def __init__(self, initial_capacity: int = 8) -> None:
         self.capacity: int = initial_capacity

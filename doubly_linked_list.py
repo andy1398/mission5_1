@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import List, Optional
 
 
+# 이중 연결 리스트에서 키와 이전 및 다음 노드를 저장하는 클래스.
 class Node:
     def __init__(self, data: str) -> None:
         self.prev: Optional[Node] = None
@@ -12,6 +13,7 @@ class Node:
         self.data: str = data
 
 
+# 키의 최근 사용 순서를 관리하여 LRU를 구현하는 클래스.
 class DoublyLinkedList:
     def __init__(self) -> None:
         self.head: Optional[Node] = None

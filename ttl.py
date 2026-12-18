@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from mini_redis import Entry, MiniRedis
 
 
+# 키의 만료 시간을 설정하고 조회하는 클래스.
 class TTLManager:
     def __init__(self, redis: MiniRedis) -> None:
         self.redis: MiniRedis = redis

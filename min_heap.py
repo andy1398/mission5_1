@@ -5,6 +5,7 @@ from typing import List, Optional, Tuple
 Expiration = Tuple[float, str, int]
 
 
+# 만료 시각이 가장 이른 키를 찾기 위한 최소 힙 클래스.
 class MinHeap:
     def __init__(self) -> None:
         self.items: List[Expiration] = []

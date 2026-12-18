@@ -12,6 +12,7 @@ if TYPE_CHECKING:
     from mini_redis import MiniRedis
 
 
+# 키와 값의 저장, 조회, 삭제 등 기본 명령어를 처리하는 클래스.
 class StringCommands:
     def __init__(self, redis: MiniRedis) -> None:
         self.redis: MiniRedis = redis
